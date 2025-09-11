@@ -17,6 +17,10 @@ public class App {
         List<User> users = getUsers();
         System.out.println("All Users: " + users);
 
+        // Demo: find by email
+        User found = getUserByEmail("ravi@example.com");
+        System.out.println("Found by email: " + found);
+
         user1.setName("Ravindra");
         updateUser(user1);
 
@@ -26,6 +30,17 @@ public class App {
     private static void saveUser(User user) {
         Transaction tx = null;
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            // App-level uniqueness check for email
+            User existing = session.createQuery(
+                    "from User u where u.email = :email", User.class)
+                .setParameter("email", user.getEmail())
+                .setMaxResults(1)
+                .uniqueResult();
+
+            if (existing != null) {
+                throw new IllegalStateException("Email already exists: " + user.getEmail());
+            }
+
             tx = session.beginTransaction();
             session.save(user);
             tx.commit();
@@ -68,6 +83,16 @@ public class App {
         } catch (Exception e) {
             if (tx != null) tx.rollback();
             e.printStackTrace();
+        }
+    }
+
+    private static User getUserByEmail(String email) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery(
+                    "from User u where u.email = :email", User.class)
+                .setParameter("email", email)
+                .setMaxResults(1)
+                .uniqueResult();
         }
     }
 }
