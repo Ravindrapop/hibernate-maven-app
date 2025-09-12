@@ -8,19 +8,21 @@ import java.util.List;
 
 public class App {
     public static void main(String[] args) {
-        User user1 = new User("Ravi", "ravi@example.com");
-        User user2 = new User("Aman", "aman@example.com");
+     //   User user1 = new User("Ravi", "ravi@example.com");
+    //    User user2 = new User("Ram", "Ram@example.com");
 
-        saveUser(user1);
-        saveUser(user2);
+     //   saveUser(user1);
+     //   saveUser(user2);
 
-        List<User> users = getUsers();
-        System.out.println("All Users: " + users);
+   //     List<User> users = getUsers();
+    //    System.out.println("All Users: " + users);
 
-        user1.setName("Ravindra");
-        updateUser(user1);
+ //       user1.setName("Ravindra");
+  //      updateUser(user1);
 
-        deleteUser(user2.getId());
+  //      deleteUser(user2.getId());
+    	
+    	getUser(5);
     }
 
     private static void saveUser(User user) {
@@ -70,4 +72,14 @@ public class App {
             e.printStackTrace();
         }
     }
+    
+    private static void getUser(int id) {
+    	try(Session session = HibernateUtil.getSessionFactory().openSession()){
+    	User user =	session.load(User.class, new Integer(id));
+    	
+    	System.out.println(user.getId()+" "+user.getName()+" "+user.getEmail());
+    	}
+    }
+    
+    
 }
